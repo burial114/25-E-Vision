@@ -3,7 +3,4 @@
 __pycache__
 
 Mymain.py
-
-app.yaml
-
-icon.png
+simple_main.py

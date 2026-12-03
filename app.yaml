@@ -1,0 +1,12 @@
+id: aim_25e
+name: 25E Aiming
+name[zh]: 25E自动瞄准
+version: 1.0.0
+icon: icon.png
+author: 25E Team
+desc: 2025 NUEDC Problem E auto-aiming vision system (UART2 + NEON + MaixPy).
+desc[zh]: 2025电赛E题简易自行瞄准装置视觉程序 (UART2闭环 + NEON加速)
+files:
+  - app.yaml
+  - main.py
+  - icon.png
