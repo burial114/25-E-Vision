@@ -740,8 +740,8 @@ def task_circle_track(img_mp, state):
             img_mp.draw_cross(lx, ly, image.COLOR_PURPLE, size=6, thickness=2)
 
             # 在线学习/平滑更新「真实光斑 - 准星」偏置，供偶发丢光斑时无缝兜底
-            dx = max(-CIRCLE_OFFSET_MAX_PX, min(CIRCLE_OFFSET_MAX_PX, float(lx - SET_CENTER[0])))
-            dy = max(-CIRCLE_OFFSET_MAX_PX, min(CIRCLE_OFFSET_MAX_PX, float(ly - SET_CENTER[1])))
+            dx = max(-CIRCLE_OFFSET_MAX_PX, min(CIRCLE_OFFSET_MAX_PX, float(lx - SET_CENTER[0]))) #  计算并限制鼠标位置与设定中心点之间的偏移量 dx: 水平方向偏移量，限制在-CIRCLE_OFFSET_MAX_PX到CIRCLE_OFFSET_MAX_PX之间
+            dy = max(-CIRCLE_OFFSET_MAX_PX, min(CIRCLE_OFFSET_MAX_PX, float(ly - SET_CENTER[1]))) #  dy: 垂直方向偏移量，限制在-CIRCLE_OFFSET_MAX_PX到CIRCLE_OFFSET_MAX_PX之间
             if "laser_offset" not in state:
                 state["laser_offset"] = (dx, dy)
             else:
