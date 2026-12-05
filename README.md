@@ -12,39 +12,37 @@
 
 > **说明**：PC 端安装的 `MaixPy` 包主要用于 VS Code 内的 API 语法补全与静态检查；实际视觉推理、硬件 ISP/VO 与 `UART2` 通信在 **MaixCAM2 板端运行时** 上执行。
 
-### 1.1 本机已就绪的 `cv` 环境信息
+### 1.1 推荐环境依赖清单（`cv` 环境）
 
-项目 [`.vscode/settings.json`](file:///D:/VSCODE/32/25-e-Gimbal/25-e-vision/.vscode/settings.json) 已默认将环境管理器与包管理器设置为 Conda（`ms-python.python:conda`）。本机已检测到名为 **`cv`** 的 Conda 环境，关键依赖如下：
+推荐使用 Conda 创建独立的 **`cv`** 环境（Python 3.11），参考依赖版本如下：
 
-| 项目 | 实测版本 / 路径 | 说明 |
+| 依赖项 | 推荐 / 验证版本 | 说明 |
 | :--- | :--- | :--- |
-| **Conda 环境路径** | `E:\Miniconda3\envs\cv` | Python 解释器：`E:\Miniconda3\envs\cv\python.exe` |
-| **Python** | `3.11.17` | 推荐开发版本 |
+| **Python** | `3.11`（如 `3.11.17`） | 推荐开发版本 |
 | **MaixPy** | `4.12.1` | Sipeed MaixPy Python SDK（`maix` 模块补全与接口定义） |
 | **opencv-contrib-python** | `5.1.0.95` | OpenCV Python 绑定（PC 端代码补全与本地算法原型验证） |
 | **numpy** | `2.4.6` | 矩阵与透视变换运算 |
 | **pyserial** | `3.5` | 可选，用于 PC 端串口联调测试 |
 | **pillow / matplotlib** | `13.0.0` / `3.11.2` | 可选，用于本地图像读取与可视化调试 |
 
-### 1.2 VS Code 快速切换步骤
+### 1.2 创建环境并在 VS Code 中配置
 
-#### 方式 A：直接选用本机已有 `cv` 环境
-1. 在 VS Code 中打开项目目录 `D:\VSCODE\32\25-e-Gimbal\25-e-vision`。
-2. 按快捷键 `Ctrl + Shift + P`，输入并选择 **`Python: Select Interpreter`**。
-3. 在列表中选择 Conda 环境 **`cv`**（`E:\Miniconda3\envs\cv\python.exe`）。
-
-#### 方式 B：在新电脑从零复现环境
-```powershell
-conda create -n cv python=3.11 -y
-conda activate cv
-pip install MaixPy opencv-contrib-python numpy pyserial
-```
+1. **创建并激活 `cv` 环境**：
+   ```powershell
+   conda create -n cv python=3.11 -y
+   conda activate cv
+   pip install MaixPy opencv-contrib-python numpy pyserial
+   ```
+2. **在 VS Code 中选择解释器**：
+   * 在 VS Code 中打开项目根目录。
+   * 按快捷键 `Ctrl + Shift + P`，输入并选择 **`Python: Select Interpreter`**。
+   * 选择 Conda 环境 **`cv`** 对应的 Python 解释器即可（若希望 VS Code 默认优先使用 Conda，可在本地 `.vscode/settings.json` 中配置 `python-envs.defaultEnvManager` 为 `ms-python.python:conda`）。
 
 ### 1.3 板端调试与脱机 App 部署
 
-1. **在线调试**：使用 MaixVision 连接 MaixCAM2，打开并运行 [`main.py`](file:///D:/VSCODE/32/25-e-Gimbal/25-e-vision/main.py)。  
+1. **在线调试**：使用 MaixVision 连接 MaixCAM2，打开并运行 [`main.py`](main.py)。  
    > 注意：连接 MaixVision 开启图传时，后台 `maixvision_server` 会额外执行软件 JPEG 编码与回传，表观显示 FPS 会低于脱机满血帧率。
-2. **脱机 App 部署（推荐上车/比赛使用）**：按 [`app.yaml`](file:///D:/VSCODE/32/25-e-Gimbal/25-e-vision/app.yaml) 清单将 `app.yaml`、`main.py`、`icon.png` 打包部署到板载应用目录（如 `/maixapp/apps/aim_25e/`）：
+2. **脱机 App 部署（推荐上车/比赛使用）**：按 [`app.yaml`](app.yaml) 清单将 `app.yaml`、`main.py`、`icon.png` 打包部署到板载应用目录（如 `/maixapp/apps/aim_25e/`）：
    - 启动时先显示 `"25E Aiming Loading..."` 加载提示屏，随后进入主循环。
    - 支持点击屏幕底部 **`EXIT`** 触控按钮，或按下 MaixCAM2 物理按键（`key.Key` 回调触发 `app.set_exit_flag(True)`）安全退出并返回系统桌面 Launcher。
 
@@ -56,13 +54,11 @@ pip install MaixPy opencv-contrib-python numpy pyserial
 
 | 文件 | 追踪状态 | 作用说明 |
 | :--- | :---: | :--- |
-| [`main.py`](file:///D:/VSCODE/32/25-e-Gimbal/25-e-vision/main.py) | Git 追踪 | **主力生产程序**：快慢双路抗反光/抗阴影 A4 黑框识别、5 种任务模式（`0x00`~`0x04`）、蓝紫光斑闭环、`0x03` 透视画圆（EMA 在线偏置兜底 + 胡萝卜牵引）、触控按钮与物理按键退出、`UART2` 协议通信 |
-| [`app.yaml`](file:///D:/VSCODE/32/25-e-Gimbal/25-e-vision/app.yaml) | Git 追踪 | MaixCAM 桌面 App 清单配置（`id: aim_25e`、`name[zh]: 25E自动瞄准`、`version: 1.0.0`，打包 `app.yaml`、`main.py`、`icon.png`） |
-| [`icon.png`](file:///D:/VSCODE/32/25-e-Gimbal/25-e-vision/icon.png) | Git 追踪 | 桌面应用图标 |
-| [`simple_main.py`](file:///D:/VSCODE/32/25-e-Gimbal/25-e-vision/simple_main.py) | `.gitignore` 忽略 | **轻量高帧率精简版**：单路 OpenCV NEON 边缘黑框检测 + MaixPy 原生 ROI `find_blobs` 激光与红色靶心检测，省去路 B 兜底与 `0x03` 胡萝卜牵引，适合性能对照测试 |
-| [`Mymain.py`](file:///D:/VSCODE/32/25-e-Gimbal/25-e-vision/Mymain.py) | `.gitignore` 忽略 | 早期混合检测原型与练习草稿（未完善闭环主循环） |
-| [`.vscode/settings.json`](file:///D:/VSCODE/32/25-e-Gimbal/25-e-vision/.vscode/settings.json) | Git 追踪 | VS Code 默认 Python/Conda 环境管理配置 |
-| [`.gitignore`](file:///D:/VSCODE/32/25-e-Gimbal/25-e-vision/.gitignore) | Git 追踪 | 忽略 `.vscode`、`__pycache__`、`Mymain.py`、`simple_main.py` |
+| [`main.py`](main.py) | Git 追踪 | **主力生产程序**：快慢双路抗反光/抗阴影 A4 黑框识别、5 种任务模式（`0x00`~`0x04`）、蓝紫光斑闭环、`0x03` 透视画圆（EMA 在线偏置兜底 + 胡萝卜牵引）、触控按钮与物理按键退出、`UART2` 协议通信 |
+| [`app.yaml`](app.yaml) | Git 追踪 | MaixCAM 桌面 App 清单配置（`id: aim_25e`、`name[zh]: 25E自动瞄准`、`version: 1.0.0`，打包 `app.yaml`、`main.py`、`icon.png`） |
+| [`icon.png`](icon.png) | Git 追踪 | 桌面应用图标 |
+| [`.gitignore`](.gitignore) | Git 追踪 | 忽略 `.vscode`、`__pycache__` 及本地测试草稿 |
+| `.vscode/settings.json` | `.gitignore` 忽略 | 本地 VS Code 默认 Python/Conda 环境管理配置 |
 
 ### 2.2 主循环运行流程（`main.py`）
 
@@ -102,7 +98,7 @@ flowchart TD
   ```
   * `err_x`、`err_y` 为有符号 16 位整数（大端序，限幅 `[-32768, 32767]`）。
   * 开环误差定义为 `err = SET_CENTER - target`（目标在准星右/下方时误差为负，在左/上方时为正）；闭环模式下为 `laser - target`。
-  * 备注：`main.py` 函数签名为 `send_error(err_x, err_y, task_flag=0x01)`，精简版 `simple_main.py` 为 `send_error(task_flag, err_x, err_y)`，二者实际发出的 7 字节串口帧格式完全一致。
+  * 备注：`main.py` 中对应接口为 `send_error(err_x, err_y, task_flag=0x01)`。
 
 ### 2.4 五种任务模式说明
 
@@ -114,7 +110,7 @@ flowchart TD
 | **`0x01`** | `AimRect` | **基础瞄准（A4 黑框靶心）**：识别 A4 靶纸黑框四顶点，计算对角线透视交点作为靶心，经 `smooth_point(window=3)` 平滑后向主控发送 `(SET_CENTER - center)`。 |
 | **`0x02`** | `LaserLoop` | **闭环瞄准（靶心 + 激光光斑）**：识别黑框靶心 `(tx, ty)` 后，在靶纸四边形内部用 `detect_laser_spot()` 搜索蓝紫光斑 `(lx, ly)`；命中时发闭环误差 `(lx - tx, ly - ty)`，未检出光斑时平滑降级为 `(SET_CENTER - tx, SET_CENTER - ty)`。 |
 | **`0x03`** | `Circle6cm` | **发挥画圆（半径 6 cm 透视圆周跟踪）**：基于黑框四顶点解算单应矩阵 `H`，自动判断 A4 横/竖放并将物理圆映射为画面椭圆轨迹（绘制黄色参考圆 + 橙色目标点）。**先在原图抓激光斑再画叠加图形**；结合 **EMA 在线偏置兜底**（连续丢光斑 `<= 6` 帧时用 `SET_CENTER + laser_offset` 续接）与 **胡萝卜牵引步进**（`hypot(err_x, err_y) <= 12.0 px` 时才推进 `theta += 3.0°`，防止云台滞后导致画圆缩水）。 |
-| **`0x04`** | `RedDot` | **红色靶心识别**：先定位黑框并将多边形内缩 `75%` 构造 ROI 掩膜（避开黑框与环境红色杂物），再提取最大红色连通域质心并作 3 帧滑动平滑（`main.py` 采用 OpenCV 双区间 HSV 掩膜 + 图像矩；`simple_main.py` 采用 MaixPy ROI `find_blobs` LAB）。 |
+| **`0x04`** | `RedDot` | **红色靶心识别**：先定位黑框并将多边形内缩 `75%` 构造 ROI 掩膜（避开黑框与环境红色杂物），再通过 OpenCV 双区间 HSV 掩膜与图像矩提取最大红色连通域质心，并作 3 帧滑动平滑。 |
 
 ### 2.5 A4 黑框快慢双路抗反光/抗阴影识别（`detect_target_rect`）
 
